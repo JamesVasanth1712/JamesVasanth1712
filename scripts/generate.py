@@ -54,7 +54,8 @@ STACK = [  # (category, colour, skills) - every skill from the resume
                                 "Performance Monitoring"]),
 ]
 
-LINKEDIN = "jamesvasanth-s"
+LINKEDIN = "james-vasanth-s-184162317"
+PHONE = "+91 8056354804"
 EMAIL = "jamesvasanth1712@gmail.com"
 # -----------------------------------------------------------------------
 
@@ -274,7 +275,8 @@ def dashboard(days):
     o.append(text(48, fy + 28, f'<tspan fill="{DIM}">└ [q]uit [l]inkedin: </tspan>'
                            f'<tspan fill="{CYAN}" text-decoration="underline">{LINKEDIN}</tspan>'
                            f'<tspan fill="{WHITE}" class="blink"> █</tspan>', TXT, 13))
-    o.append(text(952, fy + 28, f'<tspan fill="{DIM}">[m]ail: </tspan>'
+    o.append(text(952, fy + 28, f'<tspan fill="{DIM}">[p]hone: </tspan><tspan fill="{GREEN}">{PHONE}</tspan>'
+                            f'<tspan fill="{DIM}">  [m]ail: </tspan>'
                             f'<tspan fill="{CYAN}" text-decoration="underline">{EMAIL}</tspan>'
                             f'<tspan fill="{DIM}"> ┘</tspan>', TXT, 13, anchor="end"))
     o.append("</svg>")
