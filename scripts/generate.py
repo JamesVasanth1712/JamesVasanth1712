@@ -32,22 +32,27 @@ SKILLS = [  # (name, proficiency %, colour)
     ("Data Modeling", 82, "#a3e635"),
 ]
 
-PROJECTS = [  # (user, pid, stack, command, args)
-    ("genai", 1712, "Python·SQL·RAG·PowerBI", "cag-auditor-bot", "--build & eval RAG pipeline"),
-    ("logs", 2025, "Python·SQL·Grafana·Kibana", "sambove-logmon", "--detect errors anomalies rca"),
-    ("speech", 3141, "Python·SQL·SpeechAI", "asr-tts-analyzer", "--benchmark stt/tts accuracy"),
-    ("events", 4096, "Python·SQL·PowerBI", "gdelt-events", "--eda global event trends"),
-]
-
 CAREER = [  # (service, running?, role · dates)
     ("iitm-pravartak.service", True, "Data Analyst | BI Analyst · Sep 2025 – present"),
     ("zudio-trent.service", False, "Junior Data Analyst Intern · Nov – Dec 2024"),
     ("afame-tech.service", False, "Data Analyst Intern · Oct – Nov 2024"),
 ]
 
-STACK = ["Pandas", "NumPy", "MySQL", "Oracle SQL", "Snowflake", "AWS", "Azure",
-         "ETL Pipelines", "Power Query", "Data Cleaning", "Grafana", "Kibana",
-         "RAG", "NLP", "ASR/TTS"]
+STACK = [  # (category, colour, skills) - every skill from the resume
+    ("BI & Viz", "#facc15", ["Power BI", "Tableau", "Excel", "DAX", "Power Query", "Zoho Analytics",
+                             "Google Analytics", "KPI Dashboards", "Data Visualization"]),
+    ("Code & DB", "#f59e0b", ["Python", "Pandas", "NumPy", "SQL", "MySQL", "Oracle SQL"]),
+    ("Data Eng", "#60a5fa", ["ETL", "EDA", "Data Extraction", "Data Cleaning", "Data Transformation",
+                             "Data Validation", "Data Integration", "Data Modeling", "Data Pipelines",
+                             "Structured & Unstructured Data"]),
+    ("AI & GenAI", "#2dd4bf", ["RAG Build", "RAG Evaluation", "Chatbot Evaluation", "AI Model Evaluation",
+                               "Retrieval Quality", "NLP", "ASR", "TTS", "Speech Analytics",
+                               "Classification", "Regression", "Predictive Analytics"]),
+    ("Business", "#c084fc", ["Requirement Gathering", "Stakeholder Mgmt", "Business Process Analysis",
+                             "KPI Tracking", "Root Cause Analysis", "UAT Support", "Documentation & Reporting"]),
+    ("Cloud & Ops", "#22d3ee", ["AWS", "Azure", "Snowflake", "Grafana", "Kibana", "Log Analytics",
+                                "Performance Monitoring"]),
+]
 
 LINKEDIN = "jamesvasanth-s"
 EMAIL = "jamesvasanth1712@gmail.com"
@@ -225,60 +230,51 @@ def dashboard(days):
         o.append(text(x + bwid / 2, y + 68, lab, DIM if not hot else ORANGE, 11, anchor="middle",
                       extra='letter-spacing="1.5"'))
 
-    # projects panel
-    qx, qy, qw, qh = 48, 458, 904, 205
-    o.append(panel(qx, qy, qw, qh, "ps aux | grep projects", ORANGE, .3))
-    cols = [(qx + 25, "USER"), (qx + 120, "PID"), (qx + 185, "STAT"), (qx + 250, "STACK"), (qx + 490, "COMMAND")]
-    for x, h in cols:
-        o.append(text(x, qy + 42, h, DIM, 12, "bold"))
-    o.append(f'<line x1="{qx + 22}" y1="{qy + 54}" x2="{qx + qw - 22}" y2="{qy + 54}" stroke="{LINE}"/>')
-    ucol = [CYAN, ORANGE, "#c084fc", "#60a5fa"]
-    for i, (user, pid, stack, cmd, args) in enumerate(PROJECTS):
-        y = qy + 80 + i * 32
-        o.append(f'<g class="fade" style="animation-delay:{.5 + i * .12}s">')
-        o.append(text(qx + 25, y, user, ucol[i % 4], 13, "bold"))
-        o.append(text(qx + 120, y, pid, DIM, 13))
-        o.append(text(qx + 185, y, "R+", GREEN, 13))
-        o.append(text(qx + 250, y, esc(stack), TXT, 12.5))
-        o.append(text(qx + 490, y, f'<tspan fill="{WHITE}" font-weight="bold">{esc(cmd)}</tspan> '
-                                   f'<tspan fill="{DIM}">{esc(args)}</tspan>', TXT, 13))
-        if i < len(PROJECTS) - 1:
-            o.append(f'<line x1="{qx + 22}" y1="{y + 12}" x2="{qx + qw - 22}" y2="{y + 12}" stroke="{LINE}" stroke-opacity=".5"/>')
-        o.append("</g>")
+    # full skills panel
+    sx, sy, sw = 48, 458, 904
+    lx, tx0, tx1 = sx + 24, sx + 140, sx + sw - 20
+    rows, y = [], sy + 34
+    for cat, col, tags in STACK:
+        rows.append(text(lx, y + 14, esc(cat), col, 12.5, "bold"))
+        x = tx0
+        for tag in tags:
+            tw = len(tag) * 7.0 + 14
+            if x + tw > tx1:
+                x, y = tx0, y + 26
+            rows.append(f'<rect x="{x:.1f}" y="{y}" width="{tw:.1f}" height="20" rx="4" fill="#0b1019" '
+                        f'stroke="{col}" stroke-opacity=".45"/>'
+                        + text(x + tw / 2, y + 14, esc(tag), TXT, 11.5, anchor="middle"))
+            x += tw + 6
+        y += 34
+    sh = y - sy - 2
+    o.append(panel(sx, sy, sw, sh, "lsmod | grep skills", CYAN, .3))
+    o.extend(rows)
 
     # career panel
-    cx0, cy0, cw, ch = 48, 693, 500, 150
+    cx0, cy0, cw = 48, sy + sh + 30, 904
+    ch = 40 + 30 * len(CAREER)
     o.append(panel(cx0, cy0, cw, ch, "systemctl status career", "#c084fc", .4))
     for i, (svc, on, role) in enumerate(CAREER):
-        y = cy0 + 40 + i * 33
+        y = cy0 + 38 + i * 30
         dot = f'<circle class="pulse" cx="{cx0 + 29}" cy="{y - 4}" r="4" fill="{GREEN}"/>' if on else \
               f'<circle cx="{cx0 + 29}" cy="{y - 4}" r="3.5" fill="none" stroke="{DIM}"/>'
-        o.append(f'<g class="fade" style="animation-delay:{.7 + i * .12}s">{dot}')
+        o.append(dot)
         o.append(text(cx0 + 42, y, esc(svc), WHITE if on else TXT, 12.5, "bold"))
+        o.append(text(cx0 + 290, y, esc(role), DIM, 12))
         o.append(text(cx0 + cw - 22, y, "active (running)" if on else "exited (done)",
                       GREEN if on else DIM, 11.5, anchor="end"))
-        o.append(text(cx0 + 42, y + 14, esc(role), DIM, 11))
-        o.append("</g>")
-
-    # stack panel
-    sx, sy, sw, sh = 568, 693, 384, 150
-    o.append(panel(sx, sy, sw, sh, "lsmod | grep stack", CYAN, .5))
-    x, y = sx + 20, sy + 26
-    for i, tag in enumerate(STACK):
-        tw = len(tag) * 7.2 + 14
-        if x + tw > sx + sw - 18:
-            x, y = sx + 20, y + 28
-        o.append(f'<g class="fade" style="animation-delay:{.8 + i * .04}s">'
-                 f'<rect x="{x:.1f}" y="{y}" width="{tw:.1f}" height="20" rx="4" fill="#0b1019" stroke="{LINE}"/>'
-                 + text(x + tw / 2, y + 14, esc(tag), TXT, 11.5, anchor="middle") + "</g>")
-        x += tw + 7
 
     # footer
-    o.append(f'<rect x="20" y="885" width="960" height="46" rx="10" fill="{CARD}" stroke="{LINE}"/>')
-    o.append(text(48, 913, f'<tspan fill="{DIM}">└ [q]uit [l]inkedin: </tspan>'
+    card_h = cy0 + ch + 24 - 42
+    fy = 42 + card_h + 18
+    H = fy + 46 + 10
+    o[0] = o[0].replace(f'height="{955}" viewBox="0 0 {W} {955}"', f'height="{H}" viewBox="0 0 {W} {H}"')
+    o = [e.replace('height="825"', f'height="{card_h}"').replace(f'<rect width="{W}" height="955"', f'<rect width="{W}" height="{H}"') for e in o]
+    o.append(f'<rect x="20" y="{fy}" width="960" height="46" rx="10" fill="{CARD}" stroke="{LINE}"/>')
+    o.append(text(48, fy + 28, f'<tspan fill="{DIM}">└ [q]uit [l]inkedin: </tspan>'
                            f'<tspan fill="{CYAN}" text-decoration="underline">{LINKEDIN}</tspan>'
                            f'<tspan fill="{WHITE}" class="blink"> █</tspan>', TXT, 13))
-    o.append(text(952, 913, f'<tspan fill="{DIM}">[m]ail: </tspan>'
+    o.append(text(952, fy + 28, f'<tspan fill="{DIM}">[m]ail: </tspan>'
                             f'<tspan fill="{CYAN}" text-decoration="underline">{EMAIL}</tspan>'
                             f'<tspan fill="{DIM}"> ┘</tspan>', TXT, 13, anchor="end"))
     o.append("</svg>")
