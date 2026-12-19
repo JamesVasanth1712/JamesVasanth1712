@@ -33,7 +33,7 @@ SKILLS = [  # (name, proficiency %, colour)
 ]
 
 CAREER = [  # (service, running?, role · dates)
-    ("iitm-pravartak.service", True, "Data Analyst | BI Analyst · Sep 2025 – present"),
+    ("iitm-pravartak.service", True, "Assistant Engineer · Data Analytics · Sep 2025 – present"),
     ("zudio-trent.service", False, "Junior Data Analyst Intern · Nov – Dec 2024"),
     ("afame-tech.service", False, "Data Analyst Intern · Oct – Nov 2024"),
 ]
